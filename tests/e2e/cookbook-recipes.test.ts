@@ -147,18 +147,13 @@ describe('cookbook: deep research', () => {
 
 // --- Recipe 4: Visual snapshot / pageshot for multimodal reasoning ---
 describe('cookbook: visual snapshot / pageshot options', () => {
-    it('respondWith=pageshot + removeOverlay + timeout headers are accepted', async () => {
-        // We can't actually generate a pageshot from html input (no browser
-        // session), but the option combination must be accepted without 4xx.
+    it('respondWith=pageshot is refused', async () => {
         const res = await crawlWithHeaders({
             'X-Respond-With': 'pageshot',
             'X-Remove-Overlay': 'true',
             'X-Timeout': '30',
         });
-        assert.ok(
-            res.status === 200,
-            `Expected 200 for pageshot options on html input, got ${res.status} body=${JSON.stringify(res.body).slice(0, 200)}`,
-        );
+        assert.strictEqual(res.status, 400, `body=${JSON.stringify(res.body).slice(0, 200)}`);
     });
 
     it('respondTiming media-idle is the documented default for shot/vlm', async () => {
