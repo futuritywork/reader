@@ -793,7 +793,8 @@ export class CrawlerOptions extends Coercible {
         instance.setCookies = cookies;
 
         const proxyUrl = ctx?.get('x-proxy-url');
-        instance.proxyUrl ??= proxyUrl || undefined;
+        // a request's own proxy wins; DEFAULT_PROXY_URL sends every other target fetch through the deployment's proxy
+        instance.proxyUrl ??= proxyUrl || process.env.DEFAULT_PROXY_URL || undefined;
         const proxy = ctx?.get('x-proxy');
         instance.proxy ??= proxy || undefined;
         const robotsTxt = ctx?.get('x-robots-txt');
