@@ -1194,8 +1194,8 @@ export class PuppeteerControl extends AsyncService {
                 return req.continue(overrides, 0);
             }
             const typ = req.resourceType();
-            if (typ === 'media') {
-                // Non-cooperative answer to block all media requests.
+            if (typ === 'media' || typ === 'image' || typ === 'font') {
+                // Reading a page needs its text and links, never the bytes of its media, images or fonts.
                 return req.abort('blockedbyclient');
             }
             if (!options.proxyResources) {
