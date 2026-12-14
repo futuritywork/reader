@@ -644,6 +644,13 @@ export class CrawlerOptions extends Coercible {
         if (instance.respondWith) {
             instance.respondWith = instance.respondWith.toLowerCase();
         }
+        // the browser loads no images or fonts, so a rendered picture of the page cannot be produced
+        if (instance.respondWith?.includes('screenshot') || instance.respondWith?.includes('pageshot')) {
+            throw new ParamValidationError({
+                path: 'respondWith',
+                message: `Screenshot formats are not available on this deployment.`,
+            });
+        }
         if (instance.respondWith?.includes('lm')) {
             if (instance.respondWith.includes('content') || instance.respondWith.includes('markdown')) {
                 throw new ParamValidationError({
@@ -793,7 +800,8 @@ export class CrawlerOptions extends Coercible {
         instance.setCookies = cookies;
 
         const proxyUrl = ctx?.get('x-proxy-url');
-        instance.proxyUrl ??= proxyUrl || undefined;
+        // a request's own proxy wins; DEFAULT_PROXY_URL sends every other target fetch through the deployment's proxy
+        instance.proxyUrl ??= proxyUrl || process.env.DEFAULT_PROXY_URL || undefined;
         const proxy = ctx?.get('x-proxy');
         instance.proxy ??= proxy || undefined;
         const robotsTxt = ctx?.get('x-robots-txt');

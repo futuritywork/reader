@@ -246,6 +246,20 @@ describe('CrawlerOptions.from() header parsing', () => {
         assert.strictEqual(opts.respondWith, 'html');
     });
 
+    it('uses DEFAULT_PROXY_URL unless the request names its own proxy', () => {
+        const before = process.env.DEFAULT_PROXY_URL;
+        try {
+            delete process.env.DEFAULT_PROXY_URL;
+            assert.strictEqual(fromWithHeaders({}).proxyUrl, undefined);
+            process.env.DEFAULT_PROXY_URL = 'http://default.example:10010';
+            assert.strictEqual(fromWithHeaders({}).proxyUrl, 'http://default.example:10010');
+            assert.strictEqual(fromWithHeaders({ 'x-proxy-url': 'http://own.example:8080' }).proxyUrl, 'http://own.example:8080');
+        } finally {
+            if (before === undefined) delete process.env.DEFAULT_PROXY_URL;
+            else process.env.DEFAULT_PROXY_URL = before;
+        }
+    });
+
     it('parses X-Retain-Images header', () => {
         const opts = fromWithHeaders({ 'x-retain-images': 'none' });
         assert.strictEqual(opts.retainImages, 'none');
